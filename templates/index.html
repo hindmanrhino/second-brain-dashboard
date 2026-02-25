@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Second Brain Dashboard</title>
+    <style>
+        body { display: flex; font-family: Arial, sans-serif; }
+        #sidebar { width: 250px; border-right: 1px solid #ccc; padding: 10px; }
+        #main { flex: 1; padding: 10px; }
+        #search { width: 100%; margin-bottom: 10px; }
+        .date { cursor: pointer; padding: 5px; }
+        .date:hover { background: #eee; }
+        .message { margin-bottom: 10px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <input type="text" id="search" placeholder="Search...">
+        <div id="dates">
+            {% for date in dates %}
+                <div class="date" data-date="{{ date }}">{{ date }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div id="main">
+        <h1>Select a date to view conversation</h1>
+        <div id="details"></div>
+    </div>
+    <script>
+        document.querySelectorAll('.date').forEach(el => {
+            el.addEventListener('click', () => {
+                fetch(`/conversation/${el.dataset.date}`)
+                    .then(res => res.json())
+                    .then(msgs => {
+                        let html = msgs.map(msg => `<div class="message">${msg.timestamp}: ${msg.content || JSON.stringify(msg)}</div>`).join('');
+                        document.getElementById('details').innerHTML = html;
+                    });
+            });
+        });
+
+        document.getElementById('search').addEventListener('input', (e) => {
+            fetch(`/search?q=${e.target.value}`)
+                .then(res => res.json())
+                .then(results => {
+                    let html = results.map(res => `<div class="message">${res.date}: ${res.msg.content || JSON.stringify(res.msg)}</div>`).join('');
+                    document.getElementById('details').innerHTML = html;
+                });
+        });
+    </script>
+</body>
+</html>
